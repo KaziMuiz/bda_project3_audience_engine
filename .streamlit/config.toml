@@ -5,6 +5,8 @@ backgroundColor = "#0b1020"
 secondaryBackgroundColor = "#131a33"
 textColor = "#e5e7eb"
 font = "sans serif"
+dataframeBorderColor = "#232c4f"
+dataframeHeaderBackgroundColor = "#182142"
 
 [browser]
 gatherUsageStats = false
