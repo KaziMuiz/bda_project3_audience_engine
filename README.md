@@ -82,3 +82,35 @@ Charts: `figures/q1_engagement_by_content_type.png`, `figures/q1_views_per_day_b
 - Only 42 videos were analysed, so unusual-post detection is indicative, and some posts have very few views.
 - Recommendations are rules applied to the results, not a trained model.
 - Project 1 (Samsung Galaxy Z Fold 8 comments) is kept in `project1_youtube_comments/` and was not used for Project 3's dataset.
+
+## Streamlit App
+
+The results are also available as a Streamlit app (`streamlit_app.py`). It shows the same five sections as the Flask dashboard, with a dark theme and an animated background. It only reads the result files already made by the analysis scripts (`data/` and `figures/`) and does no new analysis.
+
+### Run it
+
+```
+pip install -r requirements.txt
+py -m streamlit run streamlit_app.py
+```
+
+The app opens at http://localhost:8501. If `data/` or `figures/` are empty, run the analysis scripts first.
+
+### Pages
+
+| Page | What it shows |
+|------|---------------|
+| Overview | Headline numbers (posts, clean comments, topics, audience segments) and a guide to the sections |
+| Q1 · Content performance | Engagement by content type, channel type and brand, with charts |
+| Q2 · Topics | Topics in the comments and topics by language |
+| Q3 · Unusual posts | Posts whose performance stands out |
+| Q4 · Audience segments | Segment profiles, segments by brand, and segment charts |
+| Q5 · Recommendations | Action points from `recommendations.json` |
+
+Tables can be sorted and downloaded as CSV. Charts are in closed boxes: click a chart's title to open it.
+
+### Files
+
+- `streamlit_app.py`: the Streamlit app (pages, styling and the code that reads the result files)
+- `.streamlit/config.toml`: the dark theme colours used by Streamlit
+- `app.py` and `dashboard/`: the original Flask version of the dashboard (run with `py app.py`)
