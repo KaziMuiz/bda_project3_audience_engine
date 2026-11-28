@@ -31,31 +31,61 @@ CSS = """
 html, body, .stApp, [class*="css"] { font-family: 'Inter', sans-serif; }
 #MainMenu, footer { visibility: hidden; }
 
-/* animated background: two layers of soft colour that slowly drift */
-.stApp { background: #0b1020; }
+/* animated background: 4 layers = colour glow, second glow, moving grid, floating particles */
+.stApp { background: #070b18; }
 .stApp::before {
-    content: ""; position: fixed; inset: -25%; z-index: 0; pointer-events: none;
+    content: ""; position: fixed; inset: -30%; z-index: 0; pointer-events: none;
     background:
-        radial-gradient(circle at 18% 22%, rgba(99,102,241,.38), transparent 38%),
-        radial-gradient(circle at 82% 28%, rgba(236,72,153,.24), transparent 38%),
-        radial-gradient(circle at 55% 88%, rgba(20,184,166,.24), transparent 42%);
-    animation: drift 24s ease-in-out infinite alternate;
+        radial-gradient(circle at 15% 20%, rgba(99,102,241,.55), transparent 34%),
+        radial-gradient(circle at 85% 18%, rgba(236,72,153,.38), transparent 34%),
+        radial-gradient(circle at 70% 80%, rgba(20,184,166,.38), transparent 36%),
+        radial-gradient(circle at 20% 85%, rgba(168,85,247,.40), transparent 36%),
+        radial-gradient(circle at 50% 50%, rgba(56,189,248,.22), transparent 40%);
+    animation: drift 16s ease-in-out infinite alternate, hue 40s linear infinite alternate;
 }
 .stApp::after {
-    content: ""; position: fixed; inset: -25%; z-index: 0; pointer-events: none;
+    content: ""; position: fixed; inset: -30%; z-index: 0; pointer-events: none;
     background:
-        radial-gradient(circle at 75% 75%, rgba(56,189,248,.20), transparent 36%),
-        radial-gradient(circle at 25% 80%, rgba(168,85,247,.20), transparent 36%);
-    animation: drift2 30s ease-in-out infinite alternate;
+        radial-gradient(circle at 60% 20%, rgba(244,114,182,.30), transparent 30%),
+        radial-gradient(circle at 30% 60%, rgba(59,130,246,.32), transparent 32%),
+        radial-gradient(circle at 90% 60%, rgba(168,85,247,.28), transparent 30%);
+    animation: drift2 21s ease-in-out infinite alternate;
+}
+/* moving grid */
+[data-testid="stAppViewContainer"]::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 15%, transparent 78%);
+    mask-image: radial-gradient(ellipse at center, #000 15%, transparent 78%);
+    animation: gridmove 14s linear infinite;
+}
+/* floating particles drifting upwards at three different speeds */
+[data-testid="stAppViewContainer"]::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+        radial-gradient(circle, rgba(255,255,255,.85) 0, rgba(255,255,255,.85) 1.4px, transparent 2.2px),
+        radial-gradient(circle, rgba(199,210,254,.75) 0, rgba(199,210,254,.75) 1.8px, transparent 2.8px),
+        radial-gradient(circle, rgba(249,168,212,.65) 0, rgba(249,168,212,.65) 2.4px, transparent 3.4px);
+    background-size: 211px 211px, 317px 317px, 433px 433px;
+    background-position: 40px 30px, 120px 90px, 200px 160px;
+    animation: rise 22s linear infinite, twinkle 5s ease-in-out infinite alternate;
 }
 @keyframes drift {
     0%   { transform: translate(0, 0) scale(1) rotate(0deg); }
-    100% { transform: translate(-5%, 4%) scale(1.18) rotate(4deg); }
+    50%  { transform: translate(-8%, 6%) scale(1.25) rotate(6deg); }
+    100% { transform: translate(6%, -5%) scale(1.1) rotate(-4deg); }
 }
 @keyframes drift2 {
     0%   { transform: translate(0, 0) scale(1.1) rotate(0deg); }
-    100% { transform: translate(5%, -4%) scale(1) rotate(-4deg); }
+    100% { transform: translate(8%, -6%) scale(1) rotate(-6deg); }
 }
+@keyframes hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(50deg); } }
+@keyframes gridmove { from { background-position: 0 0; } to { background-position: 56px 56px; } }
+@keyframes rise { to { background-position: 40px -181px, 120px -227px, 200px -273px; } }
+@keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
 
 [data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent; }
 [data-testid="stAppViewContainer"], [data-testid="stSidebar"] { position: relative; z-index: 1; }
@@ -76,6 +106,32 @@ html, body, .stApp, [class*="css"] { font-family: 'Inter', sans-serif; }
 }
 .brand { font-size: 1.35rem; font-weight: 800; color: #fff; letter-spacing: -.01em; }
 .brand-sub { color: #94a3b8; font-size: .82rem; margin-bottom: 1.2rem; }
+
+/* sidebar navigation */
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .35rem; }
+.nav-group {
+    color: #64748b; font-size: .7rem; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; margin: 1.2rem 0 .3rem .35rem;
+}
+[data-testid="stSidebar"] .stButton button {
+    justify-content: flex-start; text-align: left; border-radius: 12px; padding: .55rem .9rem;
+    font-weight: 600; background: transparent; color: #cbd5e1; border: 1px solid transparent;
+    transition: all .2s ease;
+}
+[data-testid="stSidebar"] .stButton button > div { justify-content: flex-start; }
+[data-testid="stSidebar"] .stButton button p { text-align: left; width: 100%; }
+[data-testid="stSidebar"] .stButton button:hover {
+    background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12);
+    color: #fff; transform: translateX(4px);
+}
+[data-testid="stSidebar"] .stButton button[kind="primary"],
+[data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-primary"],
+[data-testid="stSidebar"] .stButton button[kind="primary"]:hover,
+[data-testid="stSidebar"] .stButton button[data-testid="stBaseButton-primary"]:hover {
+    background: linear-gradient(90deg, rgba(99,102,241,.9), rgba(168,85,247,.8));
+    color: #fff; border-color: rgba(255,255,255,.2); box-shadow: 0 6px 18px rgba(99,102,241,.38);
+}
+.side-foot { color: #64748b; font-size: .75rem; margin-top: 2rem; padding-left: .35rem; }
 
 /* hero header */
 .hero {
@@ -121,6 +177,12 @@ button[data-baseweb="tab"] { font-weight: 600; }
     box-shadow: 0 8px 24px rgba(0,0,0,.35);
 }
 [data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
+[data-testid="stAppDeployButton"], .stDeployButton { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    .stApp::before, .stApp::after,
+    [data-testid="stAppViewContainer"]::before, [data-testid="stAppViewContainer"]::after,
+    .block-container { animation: none; }
+}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -312,8 +374,30 @@ PAGES = {
 }
 
 # ---------- layout ----------
+NAV = [
+    ("Main", [("Overview", "🏠")]),
+    ("Analysis", [("Q1 · Content performance", "📈"), ("Q2 · Topics", "💬"),
+                  ("Q3 · Unusual posts", "🔎"), ("Q4 · Audience segments", "👥")]),
+    ("Insights", [("Q5 · Recommendations", "💡")]),
+]
+
+if "page" not in st.session_state:
+    st.session_state.page = "Overview"
+
 st.sidebar.markdown('<div class="brand">📊 Audience Engine</div>'
                     '<div class="brand-sub">Project 3 · Big Data Analytics</div>',
                     unsafe_allow_html=True)
-choice = st.sidebar.radio("Navigate", list(PAGES.keys()), label_visibility="collapsed")
-PAGES[choice]()
+
+for group, items in NAV:
+    st.sidebar.markdown(f'<div class="nav-group">{group}</div>', unsafe_allow_html=True)
+    for name, icon in items:
+        is_active = st.session_state.page == name
+        if st.sidebar.button(f"{icon}  {name}", key=f"nav_{name}", use_container_width=True,
+                             type="primary" if is_active else "secondary"):
+            st.session_state.page = name
+            st.rerun()
+
+st.sidebar.markdown('<div class="side-foot">Built with Streamlit<br>Data: data/ and figures/ folders</div>',
+                    unsafe_allow_html=True)
+
+PAGES[st.session_state.page]()
