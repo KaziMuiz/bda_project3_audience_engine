@@ -177,7 +177,6 @@ button[data-baseweb="tab"] { font-weight: 600; }
     box-shadow: 0 8px 24px rgba(0,0,0,.35);
 }
 [data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
-[data-testid="stAppDeployButton"], .stDeployButton { display: none; }
 @media (prefers-reduced-motion: reduce) {
     .stApp::before, .stApp::after,
     [data-testid="stAppViewContainer"]::before, [data-testid="stAppViewContainer"]::after,
