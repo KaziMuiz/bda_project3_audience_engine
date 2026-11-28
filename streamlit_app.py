@@ -31,29 +31,31 @@ CSS = """
 html, body, .stApp, [class*="css"] { font-family: 'Inter', sans-serif; }
 #MainMenu, footer { visibility: hidden; }
 
-/* animated background: 4 layers = colour glow, second glow, moving grid, floating particles */
+/* animated background: 4 layers. Only transform and opacity are animated, so the browser
+   runs it on the GPU and scrolling stays smooth. */
 .stApp { background: #070b18; }
 .stApp::before {
-    content: ""; position: fixed; inset: -30%; z-index: 0; pointer-events: none;
+    content: ""; position: fixed; inset: -30%; z-index: 0; pointer-events: none; will-change: transform;
     background:
         radial-gradient(circle at 15% 20%, rgba(99,102,241,.55), transparent 34%),
         radial-gradient(circle at 85% 18%, rgba(236,72,153,.38), transparent 34%),
         radial-gradient(circle at 70% 80%, rgba(20,184,166,.38), transparent 36%),
         radial-gradient(circle at 20% 85%, rgba(168,85,247,.40), transparent 36%),
         radial-gradient(circle at 50% 50%, rgba(56,189,248,.22), transparent 40%);
-    animation: drift 16s ease-in-out infinite alternate, hue 40s linear infinite alternate;
+    animation: drift 20s ease-in-out infinite alternate;
 }
 .stApp::after {
-    content: ""; position: fixed; inset: -30%; z-index: 0; pointer-events: none;
+    content: ""; position: fixed; inset: -30%; z-index: 0; pointer-events: none; will-change: transform;
     background:
         radial-gradient(circle at 60% 20%, rgba(244,114,182,.30), transparent 30%),
         radial-gradient(circle at 30% 60%, rgba(59,130,246,.32), transparent 32%),
         radial-gradient(circle at 90% 60%, rgba(168,85,247,.28), transparent 30%);
-    animation: drift2 21s ease-in-out infinite alternate;
+    animation: drift2 26s ease-in-out infinite alternate;
 }
-/* moving grid */
+/* moving grid (the element is 56px bigger and slides 56px, so the loop has no jump) */
 [data-testid="stAppViewContainer"]::before {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    content: ""; position: fixed; top: -56px; left: -56px; right: 0; bottom: 0;
+    z-index: -1; pointer-events: none; will-change: transform;
     background-image:
         linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
@@ -62,16 +64,17 @@ html, body, .stApp, [class*="css"] { font-family: 'Inter', sans-serif; }
     mask-image: radial-gradient(ellipse at center, #000 15%, transparent 78%);
     animation: gridmove 14s linear infinite;
 }
-/* floating particles drifting upwards at three different speeds */
+/* floating particles (tiles of 200/300/600px, the element slides 600px, so the loop has no jump) */
 [data-testid="stAppViewContainer"]::after {
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    content: ""; position: fixed; top: 0; left: 0; right: 0; bottom: -600px;
+    z-index: -1; pointer-events: none; will-change: transform, opacity;
     background-image:
         radial-gradient(circle, rgba(255,255,255,.85) 0, rgba(255,255,255,.85) 1.4px, transparent 2.2px),
         radial-gradient(circle, rgba(199,210,254,.75) 0, rgba(199,210,254,.75) 1.8px, transparent 2.8px),
         radial-gradient(circle, rgba(249,168,212,.65) 0, rgba(249,168,212,.65) 2.4px, transparent 3.4px);
-    background-size: 211px 211px, 317px 317px, 433px 433px;
+    background-size: 200px 200px, 300px 300px, 600px 600px;
     background-position: 40px 30px, 120px 90px, 200px 160px;
-    animation: rise 22s linear infinite, twinkle 5s ease-in-out infinite alternate;
+    animation: rise 40s linear infinite, twinkle 6s ease-in-out infinite alternate;
 }
 @keyframes drift {
     0%   { transform: translate(0, 0) scale(1) rotate(0deg); }
@@ -82,9 +85,8 @@ html, body, .stApp, [class*="css"] { font-family: 'Inter', sans-serif; }
     0%   { transform: translate(0, 0) scale(1.1) rotate(0deg); }
     100% { transform: translate(8%, -6%) scale(1) rotate(-6deg); }
 }
-@keyframes hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(50deg); } }
-@keyframes gridmove { from { background-position: 0 0; } to { background-position: 56px 56px; } }
-@keyframes rise { to { background-position: 40px -181px, 120px -227px, 200px -273px; } }
+@keyframes gridmove { from { transform: translate(0, 0); } to { transform: translate(56px, 56px); } }
+@keyframes rise { from { transform: translateY(0); } to { transform: translateY(-600px); } }
 @keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
 
 [data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent; }
@@ -92,16 +94,12 @@ html, body, .stApp, [class*="css"] { font-family: 'Inter', sans-serif; }
 [data-testid="stHeader"] { background: transparent; }
 
 /* page content fades in every time you switch section */
-.block-container { padding-top: 2.2rem; max-width: 1250px; animation: fadeUp .6s ease both; }
-@keyframes fadeUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
+.block-container { padding-top: 2.2rem; max-width: 1250px; animation: fadeIn .5s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* sidebar */
 [data-testid="stSidebar"] {
-    background: rgba(13, 18, 40, .72);
-    backdrop-filter: blur(14px);
+    background: rgba(10, 14, 32, .90);
     border-right: 1px solid rgba(255,255,255,.08);
 }
 .brand { font-size: 1.35rem; font-weight: 800; color: #fff; letter-spacing: -.01em; }
@@ -111,7 +109,7 @@ html, body, .stApp, [class*="css"] { font-family: 'Inter', sans-serif; }
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .35rem; }
 .nav-group {
     color: #64748b; font-size: .7rem; font-weight: 700; letter-spacing: .14em;
-    text-transform: uppercase; margin: 1.2rem 0 .3rem .35rem;
+    text-transform: uppercase; margin: 1.2rem 0 .8rem .35rem;
 }
 [data-testid="stSidebar"] .stButton button {
     justify-content: flex-start; text-align: left; border-radius: 12px; padding: .55rem .9rem;
@@ -138,7 +136,6 @@ html, body, .stApp, [class*="css"] { font-family: 'Inter', sans-serif; }
     padding: 1.8rem 2.2rem; border-radius: 20px; margin-bottom: 1.6rem;
     background: linear-gradient(135deg, rgba(99,102,241,.28), rgba(236,72,153,.12));
     border: 1px solid rgba(255,255,255,.12);
-    backdrop-filter: blur(10px);
 }
 .hero h1 {
     font-size: 2.3rem; font-weight: 800; margin: 0; letter-spacing: -.02em;
@@ -155,8 +152,7 @@ html, body, .stApp, [class*="css"] { font-family: 'Inter', sans-serif; }
 /* cards */
 .card {
     padding: 1.2rem 1.3rem; margin-bottom: 1rem; border-radius: 16px; min-height: 120px;
-    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
-    backdrop-filter: blur(12px);
+    background: rgba(26, 34, 68, .68); border: 1px solid rgba(255,255,255,.1);
     transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
 .card:hover {
@@ -170,13 +166,22 @@ html, body, .stApp, [class*="css"] { font-family: 'Inter', sans-serif; }
 
 /* headings, tabs, buttons, charts */
 h2, h3 { color: #e2e8f0; font-weight: 700; letter-spacing: -.01em; }
-button[data-baseweb="tab"] { font-weight: 600; }
+button[data-baseweb="tab"] { font-weight: 600; color: #94a3b8; }
+button[data-baseweb="tab"][aria-selected="true"] { color: #e0e7ff; }
+[data-baseweb="tab-highlight"] { background-color: #818cf8; }
+[data-baseweb="tab-border"] { background-color: rgba(255,255,255,.1); }
 .stDownloadButton button { border-radius: 10px; }
 [data-testid="stImage"] img {
     background: #fff; padding: 8px; border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    box-shadow: 0 4px 12px rgba(0,0,0,.25);
 }
-[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
+[data-testid="stExpander"] details {
+    background: rgba(26, 34, 68, .68); border: 1px solid rgba(255,255,255,.1); border-radius: 12px;
+    transition: border-color .2s ease;
+}
+[data-testid="stExpander"] details:hover { border-color: rgba(129,140,248,.5); }
+[data-testid="stExpander"] summary { font-weight: 600; color: #e0e7ff; padding: .7rem 1rem; }
+[data-testid="stDataFrame"] { border: 1px solid rgba(255,255,255,.1); border-radius: 12px; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .stApp::before, .stApp::after,
     [data-testid="stAppViewContainer"]::before, [data-testid="stAppViewContainer"]::after,
@@ -211,12 +216,19 @@ def page_header(tag, title, subtitle):
     )
 
 
+def style_df(df):
+    """Slightly lighter background on every second row, so long tables are easier to read."""
+    return df.style.apply(
+        lambda col: ["background-color: #10183a" if i % 2 else "" for i in range(len(col))], axis=0
+    )
+
+
 def show_table(csv_name):
     df = load_csv(csv_name)
     if df is None:
         st.warning(f"Missing file: data/{csv_name}")
         return
-    st.dataframe(df, use_container_width=True, hide_index=True)
+    st.dataframe(style_df(df), use_container_width=True, hide_index=True)
     left, right = st.columns([4, 1])
     left.caption(f"{len(df):,} rows")
     right.download_button(
@@ -231,6 +243,16 @@ def show_figure(file_name, caption):
         st.image(str(path), caption=caption, use_container_width=True)
     else:
         st.warning(f"Missing figure: figures/{file_name}")
+
+
+def show_charts(charts):
+    """Every chart sits in a closed box. Click its title to open it, click again to close it."""
+    st.caption("Click a chart title to open it.")
+    for file_name, title in charts:
+        with st.expander(f"📊  {title}"):
+            _, middle, _ = st.columns([1, 4, 1])
+            with middle:
+                show_figure(file_name, None)
 
 
 def count_rows(csv_name):
@@ -250,7 +272,7 @@ def show_any(value, level=0):
                 st.markdown(f"**{label}:** {item}")
     elif isinstance(value, list):
         if value and all(isinstance(i, dict) for i in value):
-            st.dataframe(pd.DataFrame(value), use_container_width=True, hide_index=True)
+            st.dataframe(style_df(pd.DataFrame(value)), use_container_width=True, hide_index=True)
         else:
             for item in value:
                 if isinstance(item, (dict, list)):
@@ -306,13 +328,12 @@ def page_q1():
     with t3:
         show_table("q1_brand_summary.csv")
     st.subheader("Charts")
-    c1, c2 = st.columns(2)
-    with c1:
-        show_figure("q1_engagement_by_content_type.png", "Engagement by content type")
-        show_figure("q1_engagement_by_brand.png", "Engagement by brand")
-    with c2:
-        show_figure("q1_engagement_by_channel_type.png", "Engagement by channel type")
-        show_figure("q1_views_per_day_by_content_type.png", "Views per day by content type")
+    show_charts([
+        ("q1_engagement_by_content_type.png", "Engagement by content type"),
+        ("q1_engagement_by_channel_type.png", "Engagement: official vs third-party channels"),
+        ("q1_engagement_by_brand.png", "Engagement by brand"),
+        ("q1_views_per_day_by_content_type.png", "Reach by content type (corrected for video age)"),
+    ])
 
 
 def page_q2():
@@ -324,11 +345,10 @@ def page_q2():
     with t2:
         show_table("q2_topic_by_language.csv")
     st.subheader("Charts")
-    c1, c2 = st.columns(2)
-    with c1:
-        show_figure("q2_topics.png", "Topics")
-    with c2:
-        show_figure("q2_topics_by_language.png", "Topics by language")
+    show_charts([
+        ("q2_topics.png", "Topics"),
+        ("q2_topics_by_language.png", "Topics by language"),
+    ])
 
 
 def page_q3():
@@ -345,13 +365,11 @@ def page_q4():
     with t2:
         show_table("segment_by_brand.csv")
     st.subheader("Charts")
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        show_figure("q4_segment_sizes.png", "Segment sizes")
-    with c2:
-        show_figure("q4_segment_sentiment.png", "Segment sentiment")
-    with c3:
-        show_figure("q4_segment_map.png", "Segment map")
+    show_charts([
+        ("q4_segment_sizes.png", "Segment sizes"),
+        ("q4_segment_sentiment.png", "Segment sentiment"),
+        ("q4_segment_map.png", "Segment map"),
+    ])
 
 
 def page_q5():
